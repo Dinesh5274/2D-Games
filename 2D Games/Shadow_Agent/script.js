@@ -10,6 +10,7 @@
             height: 520
         },
         player: {
+            radius: 11,
             speed: 190
         }
     });
@@ -39,7 +40,7 @@
     let player = {
         x: 65,
         y: 455,
-        r: 11,
+        r: CONFIG.player.radius,
         speed: CONFIG.player.speed,
         facing: -Math.PI / 2,
         walking: 0
@@ -69,7 +70,6 @@
             ],
             blockers: []
         },
-
         2: {
             time: 105,
             spawn: [65, 455],
@@ -93,7 +93,6 @@
                 { x: 525, y: 275, w: 18, h: 100, axis: 'y', min: 205, max: 365, speed: 65, dir: 1 }
             ]
         },
-
         3: {
             time: 90,
             spawn: [65, 455],
@@ -132,7 +131,7 @@
         player = {
             x: m.spawn[0],
             y: m.spawn[1],
-            r: 11,
+            r: CONFIG.player.radius,
             speed: CONFIG.player.speed,
             facing: -Math.PI / 2,
             walking: 0
@@ -141,16 +140,11 @@
         particles = [];
 
         terminals = m.terms.map(([x, y]) => ({
-            x,
-            y,
-            done: false
+            x, y, done: false
         }));
 
         walls = m.walls.map(a => ({
-            x: a[0],
-            y: a[1],
-            w: a[2],
-            h: a[3]
+            x: a[0], y: a[1], w: a[2], h: a[3]
         }));
 
         guards = m.guards.map(g => ({ ...g }));
@@ -163,9 +157,7 @@
         last = performance.now();
 
         $('overlay').classList.add('hidden');
-
-        $('level').textContent =
-            String(level).padStart(2, '0') + ' / 03';
+        $('level').textContent = String(level).padStart(2, '0') + ' / 03';
 
         $('message').textContent =
             n === 1
@@ -186,14 +178,13 @@
     }
 
     // ==========================================
-    // HUD MANAGEMENT
+    // HUD
     // ==========================================
 
     function updateHud() {
         $('time').textContent = level === 1 ? '∞' : Math.ceil(timer) + 's';
         $('score').textContent = String(score).padStart(4, '0');
-        $('terminals').textContent =
-            terminals.filter(t => t.done).length + ' / 2';
+        $('terminals').textContent = terminals.filter(t => t.done).length + ' / 2';
     }
 
     // ==========================================
@@ -203,7 +194,6 @@
     function rectHit(x, y, r, b) {
         const qx = Math.max(b.x, Math.min(x, b.x + b.w));
         const qy = Math.max(b.y, Math.min(y, b.y + b.h));
-
         return (x - qx) ** 2 + (y - qy) ** 2 < r * r;
     }
 
@@ -230,12 +220,8 @@
             const x = x1 + (x2 - x1) * t;
             const y = y1 + (y2 - y1) * t;
 
-            if (
-                x >= b.x &&
-                x <= b.x + b.w &&
-                y >= b.y &&
-                y <= b.y + b.h
-            ) {
+            if (x >= b.x && x <= b.x + b.w &&
+                y >= b.y && y <= b.y + b.h) {
                 return true;
             }
         }
@@ -259,12 +245,8 @@
         }
 
         return (
-            !walls.some(b =>
-                segmentRect(g.x, g.y, player.x, player.y, b)
-            ) &&
-            !blockers.some(b =>
-                segmentRect(g.x, g.y, player.x, player.y, b)
-            )
+            !walls.some(b => segmentRect(g.x, g.y, player.x, player.y, b)) &&
+            !blockers.some(b => segmentRect(g.x, g.y, player.x, player.y, b))
         );
     }
 
@@ -332,11 +314,8 @@
         guards.forEach(g => {
             g.angle += g.dir * g.speed * dt;
 
-            if (g.angle > Math.PI * 1.25) {
-                g.dir = -1;
-            } else if (g.angle < -Math.PI * 0.25) {
-                g.dir = 1;
-            }
+            if (g.angle > Math.PI * 1.25) g.dir = -1;
+            else if (g.angle < -Math.PI * 0.25) g.dir = 1;
         });
 
         blockers.forEach(b => {
@@ -375,13 +354,11 @@
         if (!running) return;
 
         const t = terminals.find(t =>
-            !t.done &&
-            Math.hypot(player.x - t.x, player.y - t.y) < 34
+            !t.done && Math.hypot(player.x - t.x, player.y - t.y) < 34
         );
 
         if (!t) {
-            $('status').textContent =
-                'Move closer to an amber terminal to access it.';
+            $('status').textContent = 'Move closer to an amber terminal to access it.';
             return;
         }
 
@@ -418,7 +395,6 @@
                     'START LEVEL 2',
                     () => reset(2)
                 );
-
             } else if (level === 2) {
                 running = false;
                 $('status').textContent = 'Facility B cleared. Final zone unlocked.';
@@ -429,12 +405,8 @@
                     'START LEVEL 3',
                     () => reset(3)
                 );
-
             } else {
-                finish(
-                    true,
-                    'Final zone cleared. All three operations completed. Extraction successful.'
-                );
+                finish(true, 'Final zone cleared. All three operations completed. Extraction successful.');
             }
         }
     }
@@ -446,7 +418,6 @@
     function finish(win, msg) {
         running = false;
         ended = true;
-
         $('status').textContent = msg;
 
         showModal(
@@ -464,9 +435,7 @@
         $('modalTitle').textContent = title;
         $('modalText').textContent = body;
         $('modalButton').textContent = button;
-
         $('modalButton').onclick = () => action();
-
         $('overlay').classList.remove('hidden');
     }
 
@@ -484,7 +453,7 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
-        // Tactical floor grid
+        // Tactical grid
         ctx.strokeStyle = 'rgba(100,160,170,.10)';
         ctx.lineWidth = 1;
 
@@ -514,7 +483,7 @@
         ctx.fillStyle = vignette;
         ctx.fillRect(0, 0, W, H);
 
-        // Guard sight beams
+        // Guard vision beams
         for (const g of guards) {
             ctx.save();
 
@@ -547,8 +516,7 @@
 
         // Terminals
         terminals.forEach(t => {
-            const pulse =
-                1 + Math.sin(elapsed * 4 + (t.x * 0.01)) * 0.08;
+            const pulse = 1 + Math.sin(elapsed * 4 + (t.x * 0.01)) * 0.08;
 
             ctx.save();
             ctx.translate(t.x, t.y);
@@ -581,20 +549,12 @@
             ctx.fillStyle = t.done ? '#8affc6' : '#f5d17c';
             ctx.font = '10px system-ui';
             ctx.textAlign = 'center';
-
-            ctx.fillText(
-                t.done ? 'ACCESS GRANTED' : 'SECURE TERMINAL',
-                t.x,
-                t.y + 31
-            );
+            ctx.fillText(t.done ? 'ACCESS GRANTED' : 'SECURE TERMINAL', t.x, t.y + 31);
         });
 
         // Walls
         walls.forEach(b => {
-            const g = ctx.createLinearGradient(
-                b.x, b.y,
-                b.x + b.w, b.y + b.h
-            );
+            const g = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
 
             g.addColorStop(0, '#71838d');
             g.addColorStop(0.5, '#3d515d');
@@ -605,13 +565,7 @@
 
             ctx.strokeStyle = '#9aabb1';
             ctx.lineWidth = 1;
-
-            ctx.strokeRect(
-                b.x + 0.5,
-                b.y + 0.5,
-                b.w - 1,
-                b.h - 1
-            );
+            ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
 
             ctx.strokeStyle = 'rgba(220,240,240,.13)';
             ctx.beginPath();
@@ -623,7 +577,6 @@
         // Moving blockers
         blockers.forEach(b => {
             ctx.save();
-
             ctx.shadowColor = '#b5d6df';
             ctx.shadowBlur = 12;
             ctx.fillStyle = '#91aab3';
@@ -631,14 +584,7 @@
 
             ctx.shadowBlur = 0;
             ctx.strokeStyle = '#e0edf0';
-
-            ctx.strokeRect(
-                b.x + 0.5,
-                b.y + 0.5,
-                b.w - 1,
-                b.h - 1
-            );
-
+            ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
             ctx.restore();
         });
 
@@ -696,9 +642,7 @@
         ctx.translate(player.x, player.y);
         ctx.rotate(player.facing);
 
-        const stride = player.walking
-            ? Math.sin(player.walking) * 3.2
-            : 0;
+        const stride = player.walking ? Math.sin(player.walking) * 3.2 : 0;
 
         ctx.shadowColor = 'rgba(0,0,0,.8)';
         ctx.shadowBlur = 10;
@@ -752,7 +696,6 @@
         // Arms
         ctx.strokeStyle = '#69727a';
         ctx.lineWidth = 1.2;
-
         ctx.beginPath();
         ctx.moveTo(-7, 1);
         ctx.lineTo(-10, 7);
@@ -824,7 +767,6 @@
         // Particles
         particles.forEach(p => {
             ctx.save();
-
             ctx.globalAlpha = Math.max(0, p.life / (p.max || 0.9));
             ctx.fillStyle = '#9dffd4';
             ctx.shadowColor = '#75ffc2';
@@ -885,10 +827,7 @@
     window.addEventListener('keydown', e => {
         const k = e.key.toLowerCase();
 
-        if (
-            ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']
-                .includes(k)
-        ) {
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
             e.preventDefault();
         }
 
