@@ -14,6 +14,9 @@
         },
         guards: {
             visionHalfAngle: 0.48
+        },
+        timing: {
+            maxFrameDelta: 0.04
         }
     });
 
@@ -813,7 +816,7 @@
             return;
         }
 
-        const dt = Math.min((now - last) / 1000, 0.04);
+        const dt = Math.min((now - last) / 1000, CONFIG.timing.maxFrameDelta);
         last = now;
 
         update(dt);
