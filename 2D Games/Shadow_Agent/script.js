@@ -12,6 +12,9 @@
             radius: 11,
             speed: 190
         },
+        movement: {
+            diagonalScale: 0.7071
+        },
         guards: {
             visionHalfAngle: 0.48
         },
@@ -155,7 +158,10 @@
         }));
 
         walls = m.walls.map(a => ({
-            x: a[0], y: a[1], w: a[2], h: a[3]
+            x: a[0],
+            y: a[1],
+            w: a[2],
+            h: a[3]
         }));
 
         guards = m.guards.map(g => ({ ...g }));
@@ -205,6 +211,7 @@
     function rectHit(x, y, r, b) {
         const qx = Math.max(b.x, Math.min(x, b.x + b.w));
         const qy = Math.max(b.y, Math.min(y, b.y + b.h));
+
         return (x - qx) ** 2 + (y - qy) ** 2 < r * r;
     }
 
@@ -231,8 +238,12 @@
             const x = x1 + (x2 - x1) * t;
             const y = y1 + (y2 - y1) * t;
 
-            if (x >= b.x && x <= b.x + b.w &&
-                y >= b.y && y <= b.y + b.h) {
+            if (
+                x >= b.x &&
+                x <= b.x + b.w &&
+                y >= b.y &&
+                y <= b.y + b.h
+            ) {
                 return true;
             }
         }
@@ -251,13 +262,20 @@
             Math.cos(a - g.angle)
         );
 
-        if (d > g.range || Math.abs(diff) > CONFIG.guards.visionHalfAngle) {
+        if (
+            d > g.range ||
+            Math.abs(diff) > CONFIG.guards.visionHalfAngle
+        ) {
             return false;
         }
 
         return (
-            !walls.some(b => segmentRect(g.x, g.y, player.x, player.y, b)) &&
-            !blockers.some(b => segmentRect(g.x, g.y, player.x, player.y, b))
+            !walls.some(b =>
+                segmentRect(g.x, g.y, player.x, player.y, b)
+            ) &&
+            !blockers.some(b =>
+                segmentRect(g.x, g.y, player.x, player.y, b)
+            )
         );
     }
 
@@ -274,9 +292,10 @@
         if (keys.a || keys.arrowleft) dx--;
         if (keys.d || keys.arrowright) dx++;
 
+        // Commit 9: configurable diagonal movement scale
         if (dx && dy) {
-            dx *= 0.7071;
-            dy *= 0.7071;
+            dx *= CONFIG.movement.diagonalScale;
+            dy *= CONFIG.movement.diagonalScale;
         }
 
         if (dx || dy) {
@@ -289,8 +308,13 @@
         const nx = player.x + dx * player.speed * dt;
         const ny = player.y + dy * player.speed * dt;
 
-        if (!blocked(nx, player.y)) player.x = nx;
-        if (!blocked(player.x, ny)) player.y = ny;
+        if (!blocked(nx, player.y)) {
+            player.x = nx;
+        }
+
+        if (!blocked(player.x, ny)) {
+            player.y = ny;
+        }
     }
 
     // ==========================================
@@ -325,8 +349,11 @@
         guards.forEach(g => {
             g.angle += g.dir * g.speed * dt;
 
-            if (g.angle > Math.PI * 1.25) g.dir = -1;
-            else if (g.angle < -Math.PI * 0.25) g.dir = 1;
+            if (g.angle > Math.PI * 1.25) {
+                g.dir = -1;
+            } else if (g.angle < -Math.PI * 0.25) {
+                g.dir = 1;
+            }
         });
 
         blockers.forEach(b => {
@@ -335,14 +362,20 @@
 
                 if (b.x < b.min || b.x + b.w > b.max) {
                     b.dir *= -1;
-                    b.x = Math.max(b.min, Math.min(b.x, b.max - b.w));
+                    b.x = Math.max(
+                        b.min,
+                        Math.min(b.x, b.max - b.w)
+                    );
                 }
             } else {
                 b.y += b.dir * b.speed * dt;
 
                 if (b.y < b.min || b.y + b.h > b.max) {
                     b.dir *= -1;
-                    b.y = Math.max(b.min, Math.min(b.y, b.max - b.h));
+                    b.y = Math.max(
+                        b.min,
+                        Math.min(b.y, b.max - b.h)
+                    );
                 }
             }
         });
@@ -354,6 +387,7 @@
         }
 
         caughtFlash = Math.max(0, caughtFlash - dt);
+
         updateHud();
     }
 
@@ -365,17 +399,25 @@
         if (!running) return;
 
         const t = terminals.find(t =>
-            !t.done && Math.hypot(player.x - t.x, player.y - t.y) < CONFIG.interaction.terminalRadius
+            !t.done &&
+            Math.hypot(player.x - t.x, player.y - t.y) <
+            CONFIG.interaction.terminalRadius
         );
 
         if (!t) {
-            $('status').textContent = 'Move closer to an amber terminal to access it.';
+            $('status').textContent =
+                'Move closer to an amber terminal to access it.';
             return;
         }
 
         t.done = true;
 
-        for (let i = 0; i < CONFIG.effects.terminalParticleCount; i++) {
+        // Commit 8: configurable terminal particle count
+        for (
+            let i = 0;
+            i < CONFIG.effects.terminalParticleCount;
+            i++
+        ) {
             const a = Math.random() * Math.PI * 2;
             const v = 35 + Math.random() * 100;
 
@@ -390,15 +432,19 @@
         }
 
         score += level === 1 ? 500 : level === 2 ? 750 : 1000;
+
         updateHud();
 
         if (terminals.every(t => t.done)) {
             score += level === 1 ? 500 : level === 2 ? 1000 : 1500;
+
             updateHud();
 
             if (level === 1) {
                 running = false;
-                $('status').textContent = 'Training complete. Level 2 unlocked.';
+
+                $('status').textContent =
+                    'Training complete. Level 2 unlocked.';
 
                 showModal(
                     'TRAINING COMPLETE',
@@ -408,7 +454,9 @@
                 );
             } else if (level === 2) {
                 running = false;
-                $('status').textContent = 'Facility B cleared. Final zone unlocked.';
+
+                $('status').textContent =
+                    'Facility B cleared. Final zone unlocked.';
 
                 showModal(
                     'LEVEL 2 COMPLETE',
@@ -417,7 +465,10 @@
                     () => reset(3)
                 );
             } else {
-                finish(true, 'Final zone cleared. All three operations completed. Extraction successful.');
+                finish(
+                    true,
+                    'Final zone cleared. All three operations completed. Extraction successful.'
+                );
             }
         }
     }
@@ -429,6 +480,7 @@
     function finish(win, msg) {
         running = false;
         ended = true;
+
         $('status').textContent = msg;
 
         showModal(
@@ -447,6 +499,7 @@
         $('modalText').textContent = body;
         $('modalButton').textContent = button;
         $('modalButton').onclick = () => action();
+
         $('overlay').classList.remove('hidden');
     }
 
@@ -458,6 +511,7 @@
         ctx.clearRect(0, 0, W, H);
 
         const bg = ctx.createLinearGradient(0, 0, W, H);
+
         bg.addColorStop(0, '#0b1b24');
         bg.addColorStop(1, '#071018');
 
@@ -484,8 +538,12 @@
 
         // Background vignette
         const vignette = ctx.createRadialGradient(
-            W / 2, H / 2, 120,
-            W / 2, H / 2, 560
+            W / 2,
+            H / 2,
+            120,
+            W / 2,
+            H / 2,
+            560
         );
 
         vignette.addColorStop(0, 'rgba(0,0,0,0)');
@@ -503,12 +561,24 @@
 
             ctx.beginPath();
             ctx.moveTo(g.x, g.y);
-            ctx.arc(g.x, g.y, g.range, g.angle - CONFIG.guards.visionHalfAngle, g.angle + CONFIG.guards.visionHalfAngle);
+
+            ctx.arc(
+                g.x,
+                g.y,
+                g.range,
+                g.angle - CONFIG.guards.visionHalfAngle,
+                g.angle + CONFIG.guards.visionHalfAngle
+            );
+
             ctx.closePath();
 
             const beam = ctx.createRadialGradient(
-                g.x, g.y, 8,
-                g.x, g.y, g.range
+                g.x,
+                g.y,
+                8,
+                g.x,
+                g.y,
+                g.range
             );
 
             beam.addColorStop(0, 'rgba(255,82,104,.24)');
@@ -527,7 +597,8 @@
 
         // Terminals
         terminals.forEach(t => {
-            const pulse = 1 + Math.sin(elapsed * 4 + (t.x * 0.01)) * 0.08;
+            const pulse =
+                1 + Math.sin(elapsed * 4 + (t.x * 0.01)) * 0.08;
 
             ctx.save();
             ctx.translate(t.x, t.y);
@@ -541,8 +612,16 @@
                 : 'rgba(255,201,107,.6)';
 
             ctx.lineWidth = 2;
+
             ctx.beginPath();
-            ctx.arc(0, 0, 19 + Math.sin(elapsed * 3) * 2, 0, Math.PI * 2);
+            ctx.arc(
+                0,
+                0,
+                19 + Math.sin(elapsed * 3) * 2,
+                0,
+                Math.PI * 2
+            );
+
             ctx.stroke();
 
             ctx.shadowBlur = 10;
@@ -560,12 +639,22 @@
             ctx.fillStyle = t.done ? '#8affc6' : '#f5d17c';
             ctx.font = '10px system-ui';
             ctx.textAlign = 'center';
-            ctx.fillText(t.done ? 'ACCESS GRANTED' : 'SECURE TERMINAL', t.x, t.y + 31);
+
+            ctx.fillText(
+                t.done ? 'ACCESS GRANTED' : 'SECURE TERMINAL',
+                t.x,
+                t.y + 31
+            );
         });
 
         // Walls
         walls.forEach(b => {
-            const g = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+            const g = ctx.createLinearGradient(
+                b.x,
+                b.y,
+                b.x + b.w,
+                b.y + b.h
+            );
 
             g.addColorStop(0, '#71838d');
             g.addColorStop(0.5, '#3d515d');
@@ -576,7 +665,13 @@
 
             ctx.strokeStyle = '#9aabb1';
             ctx.lineWidth = 1;
-            ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+
+            ctx.strokeRect(
+                b.x + 0.5,
+                b.y + 0.5,
+                b.w - 1,
+                b.h - 1
+            );
 
             ctx.strokeStyle = 'rgba(220,240,240,.13)';
             ctx.beginPath();
@@ -588,14 +683,23 @@
         // Moving blockers
         blockers.forEach(b => {
             ctx.save();
+
             ctx.shadowColor = '#b5d6df';
             ctx.shadowBlur = 12;
             ctx.fillStyle = '#91aab3';
+
             ctx.fillRect(b.x, b.y, b.w, b.h);
 
             ctx.shadowBlur = 0;
             ctx.strokeStyle = '#e0edf0';
-            ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+
+            ctx.strokeRect(
+                b.x + 0.5,
+                b.y + 0.5,
+                b.w - 1,
+                b.h - 1
+            );
+
             ctx.restore();
         });
 
@@ -623,8 +727,10 @@
             ctx.beginPath();
             ctx.moveTo(-4, 9);
             ctx.lineTo(-5 - step, 16);
+
             ctx.moveTo(4, 9);
             ctx.lineTo(5 + step, 16);
+
             ctx.stroke();
 
             ctx.strokeStyle = '#b94c61';
@@ -633,11 +739,14 @@
             ctx.beginPath();
             ctx.moveTo(-6, 0);
             ctx.lineTo(-11, 6);
+
             ctx.moveTo(6, 0);
             ctx.lineTo(11, 6);
+
             ctx.stroke();
 
             ctx.fillStyle = '#ff8a98';
+
             ctx.beginPath();
             ctx.arc(0, -9, 6, 0, Math.PI * 2);
             ctx.fill();
@@ -648,12 +757,14 @@
             ctx.restore();
         }
 
-        // Detective character
+        // Player character
         ctx.save();
         ctx.translate(player.x, player.y);
         ctx.rotate(player.facing);
 
-        const stride = player.walking ? Math.sin(player.walking) * 3.2 : 0;
+        const stride = player.walking
+            ? Math.sin(player.walking) * 3.2
+            : 0;
 
         ctx.shadowColor = 'rgba(0,0,0,.8)';
         ctx.shadowBlur = 10;
@@ -667,6 +778,7 @@
 
         // Coat
         ctx.fillStyle = '#151b22';
+
         ctx.beginPath();
         ctx.moveTo(-7, -2);
         ctx.lineTo(-8, 8);
@@ -678,6 +790,7 @@
         ctx.lineTo(8, 8);
         ctx.lineTo(7, -2);
         ctx.closePath();
+
         ctx.fill();
 
         ctx.strokeStyle = '#59616a';
@@ -686,6 +799,7 @@
 
         // Shirt and tie
         ctx.fillStyle = '#d6d9d8';
+
         ctx.beginPath();
         ctx.moveTo(-4, -5);
         ctx.lineTo(0, 2);
@@ -693,27 +807,33 @@
         ctx.lineTo(2, 8);
         ctx.lineTo(-2, 8);
         ctx.closePath();
+
         ctx.fill();
 
         ctx.fillStyle = '#8d2635';
+
         ctx.beginPath();
         ctx.moveTo(0, -1);
         ctx.lineTo(2, 3);
         ctx.lineTo(0, 9);
         ctx.lineTo(-2, 3);
         ctx.closePath();
+
         ctx.fill();
 
         // Arms
         ctx.strokeStyle = '#69727a';
         ctx.lineWidth = 1.2;
+
         ctx.beginPath();
         ctx.moveTo(-7, 1);
         ctx.lineTo(-10, 7);
         ctx.lineTo(-8, 10);
+
         ctx.moveTo(7, 1);
         ctx.lineTo(10, 7);
         ctx.lineTo(8, 10);
+
         ctx.stroke();
 
         // Shoes
@@ -724,8 +844,10 @@
         ctx.beginPath();
         ctx.moveTo(-4, 10);
         ctx.lineTo(-5 - stride, 16);
+
         ctx.moveTo(4, 10);
         ctx.lineTo(5 + stride, 16);
+
         ctx.stroke();
 
         ctx.strokeStyle = '#69727a';
@@ -734,12 +856,15 @@
         ctx.beginPath();
         ctx.moveTo(-5 - stride, 16);
         ctx.lineTo(-2 - stride, 16);
+
         ctx.moveTo(5 + stride, 16);
         ctx.lineTo(8 + stride, 16);
+
         ctx.stroke();
 
         // Head
         ctx.fillStyle = '#b98969';
+
         ctx.beginPath();
         ctx.arc(0, -8, 5.3, 0, Math.PI * 2);
         ctx.fill();
@@ -778,7 +903,12 @@
         // Particles
         particles.forEach(p => {
             ctx.save();
-            ctx.globalAlpha = Math.max(0, p.life / (p.max || 0.9));
+
+            ctx.globalAlpha = Math.max(
+                0,
+                p.life / (p.max || 0.9)
+            );
+
             ctx.fillStyle = '#9dffd4';
             ctx.shadowColor = '#75ffc2';
             ctx.shadowBlur = 10;
@@ -822,13 +952,19 @@
             return;
         }
 
-        const dt = Math.min((now - last) / 1000, CONFIG.timing.maxFrameDelta);
+        const dt = Math.min(
+            (now - last) / 1000,
+            CONFIG.timing.maxFrameDelta
+        );
+
         last = now;
 
         update(dt);
         draw();
 
-        if (running) requestAnimationFrame(loop);
+        if (running) {
+            requestAnimationFrame(loop);
+        }
     }
 
     // ==========================================
@@ -838,13 +974,18 @@
     window.addEventListener('keydown', e => {
         const k = e.key.toLowerCase();
 
-        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+        if (
+            ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']
+                .includes(k)
+        ) {
             e.preventDefault();
         }
 
         keys[k] = true;
 
-        if (k === 'e') interact();
+        if (k === 'e') {
+            interact();
+        }
 
         if (k === 'r') {
             score = 0;
@@ -872,7 +1013,10 @@
 
     $('modalButton').onclick = () => reset(1);
 
-    // Initial rendering
+    // ==========================================
+    // INITIAL RENDERING
+    // ==========================================
+
     draw();
 
 })();
