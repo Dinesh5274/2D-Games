@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G0230: Ghost Radio — Main Game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+<header><h1>G0230 <span>///</span> GHOST RADIO</h1><div id="status">SIGNAL LOST · FACILITY 09</div></header>
+<div id="stage"><canvas id="game" width="800" height="600" aria-label="Ghost Radio game canvas"></canvas></div>
+<div id="hud">
+ <div class="pill">LEVEL <b id="level">—</b></div><div class="pill">TIME <b id="time">—</b></div><div class="pill">BATTERY <b id="battery">—</b></div><div class="pill">SCORE <b id="score">0</b></div><div class="pill">HEALTH <b id="health">♥ ♥ ♥</b></div>
+</div>
+<div id="bottom">
+ <div class="panel" id="message">OBJECTIVE: Explore the facility, inspect the yellow note with E, tune the Ghost Radio, align both waves, then reach the revealed exit. Avoid the entities.</div>
+ <div class="panel" id="radioPanel"><div class="small">GHOST RADIO · MANUAL TUNING</div><div id="freq">88.0 MHz</div><div id="signal">STATIC</div><div class="small">A/D: tune frequency (radio chirp) · W/S: align waves · HOLD SPACE 1 second to lock · ESC: close</div></div>
+</div>
+<div class="controls"><button id="start">START GAME</button> <button id="restart" class="secondary">RESTART</button> <span class="small">WASD / arrows: move · E: inspect note / interact · SPACE: open radio or scan · ESC: close</span><div class="small" style="margin-top:8px">Audio is synthesized in your browser — no downloads. Sounds begin after START GAME. Progress is session-based; use RESTART to begin a fresh run.</div>
+</div>
+<script src="script.js" defer></script>
+</body></html>
