@@ -1,4 +1,3 @@
-
 (() => {
     // ==========================================
     // GAME CONFIGURATION
@@ -12,6 +11,9 @@
         player: {
             radius: 11,
             speed: 190
+        },
+        guards: {
+            visionHalfAngle: 0.48
         }
     });
 
@@ -240,7 +242,7 @@
             Math.cos(a - g.angle)
         );
 
-        if (d > g.range || Math.abs(diff) > 0.48) {
+        if (d > g.range || Math.abs(diff) > CONFIG.guards.visionHalfAngle) {
             return false;
         }
 
@@ -492,7 +494,7 @@
 
             ctx.beginPath();
             ctx.moveTo(g.x, g.y);
-            ctx.arc(g.x, g.y, g.range, g.angle - 0.48, g.angle + 0.48);
+            ctx.arc(g.x, g.y, g.range, g.angle - CONFIG.guards.visionHalfAngle, g.angle + CONFIG.guards.visionHalfAngle);
             ctx.closePath();
 
             const beam = ctx.createRadialGradient(
