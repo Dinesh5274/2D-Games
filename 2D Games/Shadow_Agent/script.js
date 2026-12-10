@@ -17,6 +17,12 @@
         },
         timing: {
             maxFrameDelta: 0.04
+        },
+        interaction: {
+            terminalRadius: 34
+        },
+        effects: {
+            terminalParticleCount: 22
         }
     });
 
@@ -359,7 +365,7 @@
         if (!running) return;
 
         const t = terminals.find(t =>
-            !t.done && Math.hypot(player.x - t.x, player.y - t.y) < 34
+            !t.done && Math.hypot(player.x - t.x, player.y - t.y) < CONFIG.interaction.terminalRadius
         );
 
         if (!t) {
@@ -369,7 +375,7 @@
 
         t.done = true;
 
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < CONFIG.effects.terminalParticleCount; i++) {
             const a = Math.random() * Math.PI * 2;
             const v = 35 + Math.random() * 100;
 
