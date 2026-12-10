@@ -15,6 +15,9 @@
         movement: {
             diagonalScale: 0.7071
         },
+        animation: {
+            walkCycleSpeed: 12
+        },
         guards: {
             visionHalfAngle: 0.48
         },
@@ -154,7 +157,9 @@
         particles = [];
 
         terminals = m.terms.map(([x, y]) => ({
-            x, y, done: false
+            x,
+            y,
+            done: false
         }));
 
         walls = m.walls.map(a => ({
@@ -292,7 +297,6 @@
         if (keys.a || keys.arrowleft) dx--;
         if (keys.d || keys.arrowright) dx++;
 
-        // Commit 9: configurable diagonal movement scale
         if (dx && dy) {
             dx *= CONFIG.movement.diagonalScale;
             dy *= CONFIG.movement.diagonalScale;
@@ -300,7 +304,9 @@
 
         if (dx || dy) {
             player.facing = Math.atan2(dy, dx);
-            player.walking += dt * 12;
+
+            // Commit 10: configurable walking animation speed
+            player.walking += dt * CONFIG.animation.walkCycleSpeed;
         } else {
             player.walking = 0;
         }
@@ -412,7 +418,6 @@
 
         t.done = true;
 
-        // Commit 8: configurable terminal particle count
         for (
             let i = 0;
             i < CONFIG.effects.terminalParticleCount;
