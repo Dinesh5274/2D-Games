@@ -1,32 +1,55 @@
 
 (() => {
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    const $ = id => document.getElementById(id);
+    // ==========================================
+    // GAME CONFIGURATION
+    // ==========================================
 
-    // Centralized game configuration
     const CONFIG = Object.freeze({
         canvas: {
             width: 800,
             height: 520
+        },
+        player: {
+            speed: 190
         }
     });
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const $ = id => document.getElementById(id);
 
     const W = CONFIG.canvas.width;
     const H = CONFIG.canvas.height;
 
-    let level = 1, running = false, ended = false, last = 0;
-    let elapsed = 0, score = 0, keys = {}, caughtFlash = 0;
-    let terminals = [], guards = [], walls = [], blockers = [], particles = [];
+    let level = 1;
+    let running = false;
+    let ended = false;
+    let last = 0;
+    let elapsed = 0;
+    let score = 0;
+    let keys = {};
+    let caughtFlash = 0;
+
+    let terminals = [];
+    let guards = [];
+    let walls = [];
+    let blockers = [];
+    let particles = [];
+
     let player = {
         x: 65,
         y: 455,
         r: 11,
-        speed: 190,
+        speed: CONFIG.player.speed,
         facing: -Math.PI / 2,
         walking: 0
     };
+
     let timer = 0;
+
+    // ==========================================
+    // LEVEL CONFIGURATION
+    // ==========================================
 
     const maps = {
         1: {
@@ -46,6 +69,7 @@
             ],
             blockers: []
         },
+
         2: {
             time: 105,
             spawn: [65, 455],
@@ -69,6 +93,7 @@
                 { x: 525, y: 275, w: 18, h: 100, axis: 'y', min: 205, max: 365, speed: 65, dir: 1 }
             ]
         },
+
         3: {
             time: 90,
             spawn: [65, 455],
@@ -96,6 +121,10 @@
         }
     };
 
+    // ==========================================
+    // RESET AND INITIALIZATION
+    // ==========================================
+
     function reset(n = 1) {
         level = n;
         const m = maps[n];
@@ -104,7 +133,7 @@
             x: m.spawn[0],
             y: m.spawn[1],
             r: 11,
-            speed: 190,
+            speed: CONFIG.player.speed,
             facing: -Math.PI / 2,
             walking: 0
         };
@@ -112,11 +141,16 @@
         particles = [];
 
         terminals = m.terms.map(([x, y]) => ({
-            x, y, done: false
+            x,
+            y,
+            done: false
         }));
 
         walls = m.walls.map(a => ({
-            x: a[0], y: a[1], w: a[2], h: a[3]
+            x: a[0],
+            y: a[1],
+            w: a[2],
+            h: a[3]
         }));
 
         guards = m.guards.map(g => ({ ...g }));
@@ -129,7 +163,9 @@
         last = performance.now();
 
         $('overlay').classList.add('hidden');
-        $('level').textContent = String(level).padStart(2, '0') + ' / 03';
+
+        $('level').textContent =
+            String(level).padStart(2, '0') + ' / 03';
 
         $('message').textContent =
             n === 1
@@ -149,15 +185,25 @@
         requestAnimationFrame(loop);
     }
 
+    // ==========================================
+    // HUD MANAGEMENT
+    // ==========================================
+
     function updateHud() {
         $('time').textContent = level === 1 ? '∞' : Math.ceil(timer) + 's';
         $('score').textContent = String(score).padStart(4, '0');
-        $('terminals').textContent = terminals.filter(t => t.done).length + ' / 2';
+        $('terminals').textContent =
+            terminals.filter(t => t.done).length + ' / 2';
     }
+
+    // ==========================================
+    // COLLISION DETECTION
+    // ==========================================
 
     function rectHit(x, y, r, b) {
         const qx = Math.max(b.x, Math.min(x, b.x + b.w));
         const qy = Math.max(b.y, Math.min(y, b.y + b.h));
+
         return (x - qx) ** 2 + (y - qy) ** 2 < r * r;
     }
 
@@ -172,6 +218,10 @@
         );
     }
 
+    // ==========================================
+    // GUARD VISIBILITY
+    // ==========================================
+
     function segmentRect(x1, y1, x2, y2, b) {
         const steps = 28;
 
@@ -181,8 +231,10 @@
             const y = y1 + (y2 - y1) * t;
 
             if (
-                x >= b.x && x <= b.x + b.w &&
-                y >= b.y && y <= b.y + b.h
+                x >= b.x &&
+                x <= b.x + b.w &&
+                y >= b.y &&
+                y <= b.y + b.h
             ) {
                 return true;
             }
@@ -207,13 +259,22 @@
         }
 
         return (
-            !walls.some(b => segmentRect(g.x, g.y, player.x, player.y, b)) &&
-            !blockers.some(b => segmentRect(g.x, g.y, player.x, player.y, b))
+            !walls.some(b =>
+                segmentRect(g.x, g.y, player.x, player.y, b)
+            ) &&
+            !blockers.some(b =>
+                segmentRect(g.x, g.y, player.x, player.y, b)
+            )
         );
     }
 
+    // ==========================================
+    // PLAYER MOVEMENT
+    // ==========================================
+
     function move(dt) {
-        let dx = 0, dy = 0;
+        let dx = 0;
+        let dy = 0;
 
         if (keys.w || keys.arrowup) dy--;
         if (keys.s || keys.arrowdown) dy++;
@@ -238,6 +299,10 @@
         if (!blocked(nx, player.y)) player.x = nx;
         if (!blocked(player.x, ny)) player.y = ny;
     }
+
+    // ==========================================
+    // GAME UPDATE
+    // ==========================================
 
     function update(dt) {
         if (!running) return;
@@ -302,11 +367,16 @@
         updateHud();
     }
 
+    // ==========================================
+    // TERMINAL INTERACTION
+    // ==========================================
+
     function interact() {
         if (!running) return;
 
         const t = terminals.find(t =>
-            !t.done && Math.hypot(player.x - t.x, player.y - t.y) < 34
+            !t.done &&
+            Math.hypot(player.x - t.x, player.y - t.y) < 34
         );
 
         if (!t) {
@@ -361,14 +431,22 @@
                 );
 
             } else {
-                finish(true, 'Final zone cleared. All three operations completed. Extraction successful.');
+                finish(
+                    true,
+                    'Final zone cleared. All three operations completed. Extraction successful.'
+                );
             }
         }
     }
 
+    // ==========================================
+    // GAME END AND MODAL
+    // ==========================================
+
     function finish(win, msg) {
         running = false;
         ended = true;
+
         $('status').textContent = msg;
 
         showModal(
@@ -386,9 +464,15 @@
         $('modalTitle').textContent = title;
         $('modalText').textContent = body;
         $('modalButton').textContent = button;
+
         $('modalButton').onclick = () => action();
+
         $('overlay').classList.remove('hidden');
     }
+
+    // ==========================================
+    // GAME RENDERING
+    // ==========================================
 
     function draw() {
         ctx.clearRect(0, 0, W, H);
@@ -463,7 +547,8 @@
 
         // Terminals
         terminals.forEach(t => {
-            const pulse = 1 + Math.sin(elapsed * 4 + (t.x * 0.01)) * 0.08;
+            const pulse =
+                1 + Math.sin(elapsed * 4 + (t.x * 0.01)) * 0.08;
 
             ctx.save();
             ctx.translate(t.x, t.y);
@@ -496,7 +581,12 @@
             ctx.fillStyle = t.done ? '#8affc6' : '#f5d17c';
             ctx.font = '10px system-ui';
             ctx.textAlign = 'center';
-            ctx.fillText(t.done ? 'ACCESS GRANTED' : 'SECURE TERMINAL', t.x, t.y + 31);
+
+            ctx.fillText(
+                t.done ? 'ACCESS GRANTED' : 'SECURE TERMINAL',
+                t.x,
+                t.y + 31
+            );
         });
 
         // Walls
@@ -515,7 +605,13 @@
 
             ctx.strokeStyle = '#9aabb1';
             ctx.lineWidth = 1;
-            ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+
+            ctx.strokeRect(
+                b.x + 0.5,
+                b.y + 0.5,
+                b.w - 1,
+                b.h - 1
+            );
 
             ctx.strokeStyle = 'rgba(220,240,240,.13)';
             ctx.beginPath();
@@ -535,7 +631,13 @@
 
             ctx.shadowBlur = 0;
             ctx.strokeStyle = '#e0edf0';
-            ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+
+            ctx.strokeRect(
+                b.x + 0.5,
+                b.y + 0.5,
+                b.w - 1,
+                b.h - 1
+            );
 
             ctx.restore();
         });
@@ -650,6 +752,7 @@
         // Arms
         ctx.strokeStyle = '#69727a';
         ctx.lineWidth = 1.2;
+
         ctx.beginPath();
         ctx.moveTo(-7, 1);
         ctx.lineTo(-10, 7);
@@ -673,6 +776,7 @@
 
         ctx.strokeStyle = '#69727a';
         ctx.lineWidth = 2;
+
         ctx.beginPath();
         ctx.moveTo(-5 - stride, 16);
         ctx.lineTo(-2 - stride, 16);
@@ -720,6 +824,7 @@
         // Particles
         particles.forEach(p => {
             ctx.save();
+
             ctx.globalAlpha = Math.max(0, p.life / (p.max || 0.9));
             ctx.fillStyle = '#9dffd4';
             ctx.shadowColor = '#75ffc2';
@@ -754,6 +859,10 @@
         );
     }
 
+    // ==========================================
+    // GAME LOOP
+    // ==========================================
+
     function loop(now) {
         if (!running) {
             draw();
@@ -769,11 +878,17 @@
         if (running) requestAnimationFrame(loop);
     }
 
-    // Keyboard controls
+    // ==========================================
+    // KEYBOARD CONTROLS
+    // ==========================================
+
     window.addEventListener('keydown', e => {
         const k = e.key.toLowerCase();
 
-        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+        if (
+            ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']
+                .includes(k)
+        ) {
             e.preventDefault();
         }
 
@@ -791,7 +906,10 @@
         keys[e.key.toLowerCase()] = false;
     });
 
-    // Button events
+    // ==========================================
+    // BUTTON EVENTS
+    // ==========================================
+
     $('start').onclick = () => {
         score = 0;
         reset(1);
